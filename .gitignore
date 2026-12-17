@@ -2,5 +2,8 @@ __pycache__/
 *.pyc
 .env
 raw.jsonl
+/raw_pii.jsonl
+/train.jsonl
+/offload/
 *.safetensors
 *.bin
