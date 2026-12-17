@@ -1,10 +1,14 @@
 <div align="center">
 
-# RAG-Shield
+<img src="rag-shield.jpg" alt="RAG-Shield — Source-Aware Guardrail Classifier for RAG" width="100%" style="border-radius: 12px;" />
+
+<br />
 
 ### A lightweight, source-aware security classifier for retrieval-augmented generation
 
 Screen user queries and retrieved context for prompt injection and PII exfiltration attempts with a fine-tuned Gemma 3 4B LoRA adapter.
+
+<!-- Your badges stay right below here -->
 
 [![Hugging Face model](https://img.shields.io/badge/%F0%9F%A4%97_Model-RAG--Shield-yellow)](https://huggingface.co/sw-yam/adaption_rag_security_classifier)
 [![Kaggle dataset](https://img.shields.io/badge/Kaggle-Dataset-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/swayamsidhaapanda/rag-shield-prompt-injection-and-pii-dataset)
