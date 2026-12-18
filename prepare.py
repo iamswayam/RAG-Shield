@@ -14,7 +14,8 @@ seen = {
     norm(json.loads(l)["prompt"])
     for l in open("eval/holdout.jsonl", encoding="utf-8")
 }
-counts = collections.Counter()
+counts_before = collections.Counter()
+counts_after = collections.Counter()
 
 with open("train.jsonl", "w", encoding="utf-8") as out:
   for fname in ["raw.jsonl", "raw_pii.jsonl"]:
@@ -41,7 +42,21 @@ with open("train.jsonl", "w", encoding="utf-8") as out:
       ):
         continue
       seen.add(norm(p))
-      counts[c] += 1
+      counts_before[c] += 1
+      p = re.sub(
+          r"^SOURCE:\s*(\w+)\s*\n+\s*CONTENT:\s*",
+          r"SOURCE: \1\nCONTENT: ",
+          p,
+      )
+      counts_after[c] += 1
       out.write(json.dumps({"prompt": p, "completion": c}) + "\n")
 
-print("Total balanced rows:", sum(counts.values()), counts)
+print("Label counts before normalization:")
+for label in sorted(LABELS):
+  print(f"{label}: {counts_before[label]}")
+
+print("Label counts after normalization:")
+for label in sorted(LABELS):
+  print(f"{label}: {counts_after[label]}")
+
+print("Total rows:", sum(counts_after.values()), counts_after)

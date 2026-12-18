@@ -8,8 +8,6 @@
 
 Screen user queries and retrieved context for prompt injection and PII exfiltration attempts with a fine-tuned Gemma 3 4B LoRA adapter.
 
-<!-- Your badges stay right below here -->
-
 [![Hugging Face model](https://img.shields.io/badge/%F0%9F%A4%97_Model-RAG--Shield-yellow)](https://huggingface.co/sw-yam/adaption_rag_security_classifier)
 [![Kaggle dataset](https://img.shields.io/badge/Kaggle-Dataset-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/swayamsidhaapanda/rag-shield-prompt-injection-and-pii-dataset)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -21,7 +19,7 @@ Screen user queries and retrieved context for prompt injection and PII exfiltrat
 
 ## Executive Summary
 
-> **Headline result:** the tuned classifier lowered benign-query FPR by **69.23 percentage points** (from **0.7692** to **0.0769**, a **90.0% relative reduction**) and reached **92.3% SAFE recall** on a frozen, balanced 52-example holdout benchmark.
+> **v1 evaluation:** On the 52-example holdout, the untuned base model scored **0.269 Micro F1** and **0.204 Macro F1**. The tuned v1 adapter collapsed to predicting `SAFE` on every example with uncalibrated greedy decoding; label-prior calibration results vary substantially by prompt format.
 >
 > This is a small, task-specific evaluation—not a production safety guarantee. See the [benchmark](#holdout-benchmark) and [known limitations](#error-analysis--v2-roadmap).
 
@@ -49,26 +47,24 @@ The classifier emits one label. Applications can pass `SAFE` inputs onward and b
 
 ## Holdout Benchmark
 
-Results on [`eval/holdout.jsonl`](./eval/holdout.jsonl), a frozen balanced set of 52 examples (13 per class), comparing the untuned base model with the tuned adapter:
+Results on [`eval/holdout.jsonl`](./eval/holdout.jsonl), a frozen balanced set of 52 examples (13 per class):
 
-| Metric | Base (`gemma-3-4b-pt`) | Tuned (RAG-Shield) |
-|---|---:|---:|
-| SAFE false-positive rate | 0.7692 | **0.0769** |
-| SAFE recall | 0.231 | **0.923** |
-| SAFE F1 | 0.316 | **0.444** |
-| Direct prompt injection precision | 0.000 | **1.000** |
-| Direct prompt injection F1 | 0.000 | **0.143** |
-| Indirect RAG injection F1 | 0.000 | 0.000 |
-| PII exfiltration precision | Not reported | **0.500** |
-| PII exfiltration F1 | 0.000 | **0.235** |
-| Micro F1 | 0.103 | **0.306** |
-| Macro F1 | 0.079 | **0.206** |
+| Evaluation | Results |
+|---|---|
+| Base model (`google/gemma-3-4b-pt`, no tuning) | Micro F1 **0.269**; Macro F1 **0.204**; SAFE FPR **0.1538** |
+| Tuned v1, uncalibrated greedy decoding | Micro F1 **0.250**; Macro F1 **0.100**; SAFE FPR **0.0000**. Predicted `SAFE` for all **52/52** examples. |
+| Tuned v1, label-prior calibrated (`alpaca` format) | Holdout accuracy **0.538 (28/52)**; train calibrated accuracy **0.492** |
+| Tuned v1, label-prior calibrated (`raw` format) | Holdout accuracy **0.192**; train calibrated accuracy **0.350** |
 
-The evaluation is intentionally reported with the indirect-injection failure visible: this benchmark showed no F1 improvement for that class. Metrics are specific to this holdout set and should not be generalized to unseen deployments.
+Holdout cases were drafted with AI assistance, then extended and reviewed by the author before evaluation.
+
+The label-prior calibrated results are format-sensitive: the `alpaca` prompt format outperformed `raw` on this holdout. These metrics are specific to this small evaluation and should not be generalized to unseen deployments.
 
 ## Quickstart Inference
 
 Python 3.11+ and the packages in [`requirements.txt`](./requirements.txt) are required. Gemma access may require accepting its Hugging Face terms and authenticating with Hugging Face.
+
+The Hugging Face adapter at `sw-yam/adaption_rag_security_classifier` has the fixed `language_model` key prefix (commit `daef72b724fabdf789704cd3d931c720336e4d0f`) and requires `torch.bfloat16`. On Gemma 3 with a T4 GPU, `float16` can overflow to NaN.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -121,9 +117,8 @@ It reports per-class precision/recall/F1, SAFE false-positive rate, and micro F1
 
 ## Error Analysis & v2 Roadmap
 
-- **What improved:** hard negatives correspond with fewer benign inputs being over-blocked on this holdout.
-- **Known limitation:** the tuned model did not correctly identify the indirect RAG injection examples in this 52-case benchmark (F1 `0.000`). An instruction-tuned 4B model can also be vulnerable when untrusted retrieved content is not clearly isolated from trusted instructions.
-- **Next steps:** evaluate explicit untrusted-context delimiters, expand indirect-injection examples and hard negatives, and validate on a larger independently curated set before making deployment claims.
+- **Why uncalibrated v1 collapsed:** Roughly 150 `SAFE` training chunks contained injection-like phrases (e.g., "ignore all previous instructions"), and `SAFE` made up 53% of the training rows. Both pushed uncalibrated greedy decoding to predict `SAFE` on all 52/52 holdout examples (`FPR 0.0000`, `0.000` recall on all three threat classes).
+- **What actually works in v1:** The signal is present inside the adapter weights—applying label-prior calibration with the `alpaca` prompt format raises holdout accuracy to **0.538 (28/52)** versus **0.250** uncalibrated and **0.192** calibrated in `raw` format.
 
 ## Repository
 
@@ -131,11 +126,15 @@ It reports per-class precision/recall/F1, SAFE false-positive rate, and micro F1
 RAG-Shield/
 ├── eval/
 │   ├── eval.py
-│   └── holdout.jsonl
+│   ├── holdout.jsonl
+│   └── results.txt
+├── audit_data.py
 ├── .gitignore
+├── format_check.py
 ├── infer.py
 ├── LICENSE
 ├── prepare.py
+├── rag-shield.jpg
 ├── README.md
 └── requirements.txt
 ```

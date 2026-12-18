@@ -31,6 +31,7 @@ def load_model():
     model = AutoPeftModelForCausalLM.from_pretrained(
         ADAPTER,
         device_map="auto",
+        # Gemma 3 can overflow to NaN in float16 on a T4; keep BF16.
         torch_dtype=torch.bfloat16,
     )
     tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
