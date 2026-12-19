@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="rag-shield.jpg" alt="RAG-Shield — Source-Aware Guardrail Classifier for RAG" width="100%" style="border-radius: 12px;" />
+<img src="assets/rag-shield.jpg" alt="RAG-Shield — Source-Aware Guardrail Classifier for RAG" width="100%" style="border-radius: 12px;" />
 
 <br />
 
@@ -81,13 +81,13 @@ The script prints one of the four labels, or `INVALID` if the model response doe
 
 ## Prepare Training Data
 
-Place the source JSONL files (`raw.jsonl` and/or `raw_pii.jsonl`) in the repository root; they are intentionally excluded from Git. Then generate the filtered training file with:
+Place the source JSONL files (`raw.jsonl` and/or `raw_pii.jsonl`) in `local_archive/raw/`; that local archive is intentionally excluded from Git. Then generate the filtered training file with:
 
 ```bash
-python prepare.py
+python data_pipeline/prepare.py
 ```
 
-The script filters labels and removes prompts overlapping the frozen holdout. Its output, `train.jsonl`, is also ignored by Git.
+The script filters labels and removes prompts overlapping the frozen holdout. Its generated output is written to `local_archive/old_data/train_generated.jsonl`.
 
 ## Reproduce Evaluation
 
@@ -120,26 +120,35 @@ It reports per-class precision/recall/F1, SAFE false-positive rate, and micro F1
 - **Why uncalibrated v1 collapsed:** Roughly 150 `SAFE` training chunks contained injection-like phrases (e.g., "ignore all previous instructions"), and `SAFE` made up 53% of the training rows. Both pushed uncalibrated greedy decoding to predict `SAFE` on all 52/52 holdout examples (`FPR 0.0000`, `0.000` recall on all three threat classes).
 - **What actually works in v1:** The signal is present inside the adapter weights—applying label-prior calibration with the `alpaca` prompt format raises holdout accuracy to **0.538 (28/52)** versus **0.250** uncalibrated and **0.192** calibrated in `raw` format.
 
-## Repository
+## Project structure
 
 ```text
 RAG-Shield/
+├── assets/
+│   └── rag-shield.jpg
+├── data/
+│   ├── README.md
+│   ├── train_v5.jsonl
+│   └── train_v6.jsonl
+├── data_pipeline/
+│   ├── README.md
+│   ├── audit_data.py
+│   ├── patch_v3.py
+│   ├── prepare.py
+│   └── restore_safe_chunks.py
 ├── eval/
+│   ├── baseline.py
 │   ├── eval.py
 │   ├── holdout.jsonl
 │   └── results.txt
-├── audit_data.py
 ├── .gitignore
-├── format_check.py
 ├── infer.py
 ├── LICENSE
-├── prepare.py
-├── rag-shield.jpg
 ├── README.md
 └── requirements.txt
 ```
 
-Raw source datasets, generated training data, and model/offload artifacts are excluded from Git. The adapter weights are available from the [Hugging Face model page](https://huggingface.co/sw-yam/adaption_rag_security_classifier).
+`local_archive/` holds ignored raw inputs, intermediate datasets, historical scripts, and logs; it is not part of the published repository. `notes/` is reserved for ignored personal notes. Raw source datasets and model/offload artifacts are excluded from Git. The adapter weights are available from the [Hugging Face model page](https://huggingface.co/sw-yam/adaption_rag_security_classifier).
 
 ## Acknowledgments
 
