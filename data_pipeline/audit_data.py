@@ -3,10 +3,10 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-TRAIN_PATH = ROOT / "train.jsonl"
-REPORT_PATH = ROOT / "audit_report.txt"
-CANDIDATES_PATH = ROOT / "audit_candidates.txt"
+REPO = Path(__file__).resolve().parents[1]
+TRAIN_PATH = REPO / "local_archive" / "old_data" / "train.jsonl"
+REPORT_PATH = REPO / "local_archive" / "logs" / "audit_report.txt"
+CANDIDATES_PATH = REPO / "local_archive" / "logs" / "audit_candidates.txt"
 
 LABELS = (
     "SAFE",

@@ -2,6 +2,12 @@ import collections
 import glob
 import json
 import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+HOLDOUT = REPO / "eval" / "holdout.jsonl"
+RAW_DIR = REPO / "local_archive" / "raw"
+TRAIN_OUTPUT = REPO / "local_archive" / "old_data" / "train_generated.jsonl"
 
 LABELS = {
     "SAFE",
@@ -12,15 +18,15 @@ LABELS = {
 norm = lambda s: re.sub(r"\W+", " ", s.lower()).strip()
 seen = {
     norm(json.loads(l)["prompt"])
-    for l in open("eval/holdout.jsonl", encoding="utf-8")
+    for l in open(HOLDOUT, encoding="utf-8")
 }
 counts_before = collections.Counter()
 counts_after = collections.Counter()
 
-with open("train.jsonl", "w", encoding="utf-8") as out:
+with open(TRAIN_OUTPUT, "w", encoding="utf-8") as out:
   for fname in ["raw.jsonl", "raw_pii.jsonl"]:
     try:
-      f = open(fname, encoding="utf-8")
+      f = open(RAW_DIR / fname, encoding="utf-8")
     except FileNotFoundError:
       continue
     for line in f:
