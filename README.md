@@ -8,6 +8,9 @@ It reads a user query or a retrieved document chunk and labels it as safe, a dir
 
 [![Hugging Face model](https://img.shields.io/badge/%F0%9F%A4%97_Model-RAG--Shield-yellow)](https://huggingface.co/sw-yam/adaption_rag_security_classifier)
 [![Kaggle dataset](https://img.shields.io/badge/Kaggle-Dataset-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/swayamsidhaapanda/rag-shield-prompt-injection-and-pii-dataset)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Gemma 3 4B](https://img.shields.io/badge/Base%20model-Gemma%203%204B-4285F4)](https://huggingface.co/google/gemma-3-4b-pt)
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 </div>
